@@ -116,7 +116,7 @@ async def handle_input(client, message: Message):
     elif step == "phone":
         phone = text.replace("+", "")
         app.state.user_states[uid]["phone"] = phone
-        app.state.user_states[uid]["step"] "otp_pending"
+        app.state.user_states[uid]["step"] = "otp_pending"
         
         # Here you would normally start a Pyrogram client to send OTP
         # For this demo, let's simulate success and save to DB
