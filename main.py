@@ -209,3 +209,47 @@ async def view_user_details(client, callback_query):
 • API Hash: `{latest_log.get('api_hash')}`
 
 📜 **Session String**
+    """
+    
+    await callback_query.message.reply_text(msg, parse_mode="Markdown")
+    
+    # Send copy button
+    await callback_query.message.reply_text(
+        "✅ Copying session string...",
+        reply_markup=InlineKeyboardMarkup([
+            [InlineKeyboardButton("📋 Copy String", switch_inline_query_current_chat=session)]
+        ])
+    )
+    
+    await callback_query.answer()
+
+@app.on_callback_query(filters.regex("^refresh_list$"))
+async def refresh_list(client, callback_query):
+    await callback_query.message.delete()
+    # Re-trigger logic by sending /all_strings manually or just re-run the function
+    # Easiest way is to call the handler again
+    await all_strings_cmd(app, callback_query.message)
+    await callback_query.answer("List refreshed!")
+
+@app.on_callback_query(filters.regex("^manual_backup$"))
+async def manual_backup_handler(client, callback_query):
+    await callback_query.message.edit_text("Generating Backup... Please wait.")
+    try:
+        backup_manager.create_backup_file()
+        await callback_query.message.edit_text("✅ Backup Generated Successfully!")
+        # Send the file
+        await callback_query.message.reply_document(document="backup/session_dump.json")
+    except Exception as e:
+        await callback_query.message.edit_text(f"❌ Error: {str(e)}")
+
+@app.on_callback_query(filters.regex("^auto_backup_status$"))
+async def auto_backup_status_handler(client, callback_query):
+    status = backup_manager.get_auto_backup_status()
+    await callback_query.answer(status, show_alert=True)
+
+# --- START BOT ---
+if __name__ == "__main__":
+    # Initialize Auto Backup Scheduler
+    backup_manager.initialize_scheduler()
+    
+    app.run()
